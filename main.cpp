@@ -115,7 +115,7 @@ int8_t g_settings_visibility_mooncresta[MOPT_COUNT] = {
     [MOPT_FONT_COLOR] = 0,
     [MOPT_FONT_BACK_COLOR] = 0,
     [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,
-    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8),
+    [MOPT_FRUITJAM_VOLUME_CONTROL] = (HW_CONFIG == 8 || HW_CONFIG == 19),
     [MOPT_DMG_PALETTE] = 0,                        // Game Boy
     [MOPT_BORDER_MODE] = 0,                        // Game Boy
     [MOPT_RAPID_FIRE_ON_A] = 1,                    // A fires

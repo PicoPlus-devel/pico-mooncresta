@@ -746,6 +746,23 @@ void mcr_render_borders(const mcr_gfx_t *g, mcr_orient_t orient, uint16_t *fb, i
     }
 }
 
+#if FRENS_LCD
+/* The upright picture paints a canvas row in layers (black, stars, tiles,
+ * sprites, bullets). HDMI reads a row only as it shows it; the SPI LCD
+ * (FRENS_LCD) reads the canvas at any moment, a column at a time, and could
+ * catch a row half painted (dashes without the layers in front). There a row
+ * is painted here and copied into the canvas whole. */
+static uint16_t __attribute__((aligned(4))) col_buf[MCR_RAW_HEIGHT];
+
+static inline void put_raw_column(const mcr_gfx_t *g, const mcr_video_t *v, int x, uint16_t *dst)
+{
+    render_raw_column(g, v, x, col_buf);
+    copy_words(dst, col_buf, sizeof(col_buf));
+}
+#else
+#define put_raw_column render_raw_column
+#endif
+
 void MCR_HOT(mcr_render)(const mcr_gfx_t *g, const mcr_video_t *v, mcr_orient_t orient, uint16_t *fb, int stride)
 {
     int cw, ch, x0, y0, w, h;
@@ -757,7 +774,7 @@ void MCR_HOT(mcr_render)(const mcr_gfx_t *g, const mcr_video_t *v, mcr_orient_t 
     {
         /* Upright 224 x 256 picture: output row r shows raw column x = r */
         for (int r = 0; r < MCR_RAW_WIDTH; r++)
-            render_raw_column(g, v, r, fb + r * stride + x0);
+            put_raw_column(g, v, r, fb + r * stride + x0);
         return;
     }
     if (orient == MCR_ORIENT_ROTATED)
@@ -765,7 +782,7 @@ void MCR_HOT(mcr_render)(const mcr_gfx_t *g, const mcr_video_t *v, mcr_orient_t 
         /* Upright 224 x 256 picture: output row r shows raw column
          * x = r*16/15, so every 16th column (x = 15, 31, ...) is dropped. */
         for (int r = 0; r < CANVAS_H; r++)
-            render_raw_column(g, v, (r * 16) / 15, fb + r * stride + x0);
+            put_raw_column(g, v, (r * 16) / 15, fb + r * stride + x0);
         return;
     }
 
