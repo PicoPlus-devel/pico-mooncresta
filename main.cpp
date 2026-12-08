@@ -197,11 +197,7 @@ static inline uint16_t *fbLine(int line)
 
 static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b)
 {
-#if HSTX
-    return (uint16_t)(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
-#else
-    return (uint16_t)(((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4));
-#endif
+    return FRENS_RGB(r, g, b); // RGB555 (HDMI, LCD) or RGB444 (PicoDVI)
 }
 
 // ---------------------------------------------------------------------------
@@ -832,11 +828,7 @@ static void processPerFrame()
 #endif
 
     nespad_read_start();
-#if HSTX
-    uint32_t count = hstx_getframecounter();
-#else
-    uint32_t count = dvi_->getFrameCounter();
-#endif
+    uint32_t count = Frens::Video::frameCount();
     Frens::blinkLed((count >> 5) & 1);
     nespad_read_finish();
 
