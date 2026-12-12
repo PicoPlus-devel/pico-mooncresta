@@ -120,11 +120,19 @@ The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) 
 
 Moon Cresta has a two-way joystick and one fire button. Two players take turns on the same controls.
 
+Every face button fires. On a NES controller, **B** and **A** fire, each with its own rapid fire setting. On a controller with four face buttons (SNES, Xbox, PlayStation, Wii Classic), the *Button Layout* setting in the settings menu chooses which buttons take those settings, as in pico-infonesPlus. **NES**, the default, uses them as a NES controller: the bottom button fires as B and the right one as A. **SNES** uses them as SNES games do: the left button fires as B and the bottom one as A. All arcade games share the setting.
+
+| Action | NES controller | Button Layout SNES | Button Layout NES | Keyboard |
+| --- | --- | --- | --- | --- |
+| Fire, with *Rapid Fire on B* | B | Y | B | Z |
+| Fire, with *Rapid Fire on A* | A | B | A | X |
+| Fire, single shots | - | A or X | Y or X | C or V |
+
+The two layout columns name the buttons as on a SNES controller. On an Xbox pad, SNES Y, B, A and X are X, A, B and Y; on a PlayStation pad they are Square, Cross, Circle and Triangle.
+
 | Controller | Moon Cresta |
 | --- | --- |
 | D-pad left / right | Move the ship |
-| A (or X) | Fire |
-| B (or Y) | Fire |
 | SELECT | Insert a coin (on release) |
 | START | 1 player start |
 | D-pad up | 2 player start |
@@ -132,7 +140,7 @@ Moon Cresta has a two-way joystick and one fire button. Two players take turns o
 | START + A | Frame rate display on/off |
 | SELECT + START | Settings menu |
 
-USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. A and B both press the fire button. Each has its own rapid fire setting, so one of them can fire single shots and the other fire automatically. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off instead of firing; the same setting is also in the settings menu.
+USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. A USB keyboard plays as a NES controller: the arrow keys move, **S** is START and **A** is SELECT. The rapid fire settings, *Rapid Fire on B* and *Rapid Fire on A*, are named after the NES controller's buttons, so one of them can fire single shots and the other fire automatically. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off, and the other face buttons do nothing; the same setting is also in the settings menu.
 
 The game starts with its factory defaults: an upright cabinet, a bonus ship at 30,000 points, English text, and 1 coin for 1 credit. Apart from the cabinet, these can be changed in the settings menu; see [DIP switches](#dip-switches).
 
@@ -167,7 +175,7 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 ## Settings menu
 
-**SELECT + START** opens the settings menu during the game. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, *Reset Game*, the game's [DIP switches](#dip-switches), the controller test, BOOTSEL mode and USB drive mode. When started from pico-bootLoader, it also offers *Return to boot loader*.
+**SELECT + START** opens the settings menu during the game. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, *Reset Game*, the game's [DIP switches](#dip-switches), the controller test, BOOTSEL mode and USB drive mode. When started from pico-bootLoader, it also offers *Return to boot loader*.
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The game has no save states, and high scores are not kept after a reset or power cycle.
 
