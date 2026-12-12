@@ -17,6 +17,7 @@ An emulator of the arcade game Moon Cresta (Nichibutsu, 1980) for RP2350 boards 
 
 - **Adafruit Fruit Jam Touch Deck.** The game now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-mooncresta#fruit-jam-touch-deck) in the readme.
 - **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
+- **Button layout.** Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. It chooses the buttons that take the rapid fire settings, which are named after the NES controller's buttons. NES, the default, gives *Rapid Fire on B* to the bottom button and *Rapid Fire on A* to the right one, as before. SNES gives them to Y and B. The other two buttons now fire single shots. A NES controller works as before.
 
 ## v0.3.1
 
