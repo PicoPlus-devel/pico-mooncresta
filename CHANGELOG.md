@@ -1,6 +1,6 @@
 # pico-mooncresta
 
-An emulator of the arcade game Moon Cresta (Nichibutsu, 1980) for RP2350 boards with DVI/HDMI output.
+An emulator of the arcade game Moon Cresta (Nichibutsu, 1980) for RP2350 boards with DVI/HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck.
 
 # General Info
 
@@ -12,6 +12,12 @@ An emulator of the arcade game Moon Cresta (Nichibutsu, 1980) for RP2350 boards 
 > An **RP2350** board is required. The original RP2040 (Pico 1) is not supported.
 
 # Changelog
+
+## Next release
+
+- **Adafruit Fruit Jam Touch Deck.** The game now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-mooncresta#fruit-jam-touch-deck) in the readme.
+- **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
+- **Button layout.** Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. It chooses the buttons that take the rapid fire settings, which are named after the NES controller's buttons. NES, the default, gives *Rapid Fire on B* to the bottom button and *Rapid Fire on A* to the right one, as before. SNES gives them to Y and B. The other two buttons now fire single shots. A NES controller works as before.
 
 ## v0.3.1
 
@@ -78,6 +84,7 @@ Wiring and assembly are the same as for the NES emulator; see the [pico-infonesP
 |:--|:--|
 | Adafruit Metro RP2350 | [picoMoonCresta_AdafruitMetroRP2350_arm.uf2](https://github.com/PicoPlus-devel/pico-mooncresta/releases/latest/download/picoMoonCresta_AdafruitMetroRP2350_arm.uf2) |
 | Adafruit Fruit Jam | [picoMoonCresta_AdafruitFruitJam_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-mooncresta/releases/latest/download/picoMoonCresta_AdafruitFruitJam_arm_piousb.uf2) |
+| Adafruit Fruit Jam with the Fruit Jam Touch Deck | [picoMoonCresta_AdafruitFruitJamTouchDeck_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-mooncresta/releases/latest/download/picoMoonCresta_AdafruitFruitJamTouchDeck_arm_piousb.uf2) |
 | Adafruit Feather RP2350 with TLV320DAC3100 | [picoMoonCresta_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-mooncresta/releases/latest/download/picoMoonCresta_AdafruitFeatherRP2350_TLV320DAC3100_arm_piousb.uf2) |
 | Waveshare RP2350-PiZero | [picoMoonCresta_WaveShareRP2350PiZero_arm_piousb.uf2](https://github.com/PicoPlus-devel/pico-mooncresta/releases/latest/download/picoMoonCresta_WaveShareRP2350PiZero_arm_piousb.uf2) |
 

@@ -1,6 +1,6 @@
 # pico-mooncresta
 
-**pico-mooncresta** is an emulator of the arcade game **Moon Cresta** (Nichibutsu, 1980) for RP2350-based microcontroller boards, with video and audio over DVI/HDMI. It emulates the original board, which is built on Galaxian hardware: the Zilog Z80 CPU, the scrolling tile layer, the sprites, shells and missiles, the starfield, the colour PROM and the discrete sound circuits. The emulation is a port of the Galaxian driver and the Z80 core of [MAME](https://www.mamedev.org/).
+**pico-mooncresta** is an emulator of the arcade game **Moon Cresta** (Nichibutsu, 1980) for RP2350-based microcontroller boards, with video and audio over DVI/HDMI. Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck). It emulates the original board, which is built on Galaxian hardware: the Zilog Z80 CPU, the scrolling tile layer, the sprites, shells and missiles, the starfield, the colour PROM and the discrete sound circuits. The emulation is a port of the Galaxian driver and the Z80 core of [MAME](https://www.mamedev.org/).
 
 It uses the same menu, display, audio and controller framework as this family of emulators:
 
@@ -91,12 +91,28 @@ pico-mooncresta runs on every RP2350 configuration of this family. It requires n
 | 15 | Olimex RP2040-PICO-PC with a Raspberry Pi Pico 2 | HSTX | `picoMoonCresta_OlimexPicoPC_arm.uf2` |
 | 17 | Pico Computer 3 | HSTX | `picoMoonCresta_PicoComputer3_arm.uf2` |
 | 18 | PCB for the Waveshare RP2350-PiZero | HSTX | `picoMoonCresta_WaveShareRP2350PiZeroLiuPCB_arm_piousb.uf2` |
+| 19 | Adafruit Fruit Jam with the Fruit Jam Touch Deck 2.8" | LCD | `picoMoonCresta_AdafruitFruitJamTouchDeck_arm_piousb.uf2` |
 
 The [PCB for the Waveshare RP2350-PiZero](https://github.com/PicoPlus-devel/pico-infonesPlus#pcb-with-waveshare-rp2350-pizero) (HW_CONFIG 18), designed by Liu Szuping.
 
+The Adafruit Fruit Jam can also be used with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor (HW_CONFIG 19); see [Fruit Jam Touch Deck](#fruit-jam-touch-deck).
+
 For wiring and assembly instructions, see the setup sections of the [pico-infonesPlus README](https://github.com/PicoPlus-devel/pico-infonesPlus#setup). To flash a board, hold BOOTSEL while connecting it over USB, then copy the `.uf2` file onto the USB drive that appears.
 
-Audio is sent over HDMI. Boards with an I2S DAC (configurations 8, 13, 14, 17 and 18) can use it instead through the *External Audio* setting; on the Fruit Jam, plugging in headphones selects it automatically. Configuration 15 also plays the sound on its PWM audio jack.
+Audio is sent over HDMI. Boards with an I2S DAC (configurations 8, 13, 14, 17 and 18) can use it instead through the *External Audio* setting; on the Fruit Jam, plugging in headphones selects it automatically. Configuration 15 also plays the sound on its PWM audio jack. Configuration 19 has no HDMI output and always plays the sound through the speaker or the headphone jack of the Fruit Jam.
+
+***
+
+## Fruit Jam Touch Deck
+
+<img src="docs/images/TouchDeck.jpg" width="400" alt="The Fruit Jam Touch Deck 2.8-inch display (Rev A) on a Fruit Jam">
+
+The [Adafruit Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) is a 320 x 240 display that plugs onto the Fruit Jam and is used instead of a monitor. There is no HDMI output. Flash `picoMoonCresta_AdafruitFruitJamTouchDeck_arm_piousb.uf2` instead of the Fruit Jam binary.
+
+- With *Tate mode* off, the picture is shown upright, and its 256 lines are scaled to the 240 lines of the display; a line of the display that falls between two lines of the picture shows a mix of both. *Bottom left* and *Bottom right* show it one pixel of the game to one pixel of the display, for the Fruit Jam turned on its side as described for a monitor; see [Display and tate mode](#display-and-tate-mode).
+- The settings menu does not offer the screen mode, the scanline type, *External Audio* or the overscan fix for the menus: the display has no scanlines and no overscan, and the sound always comes from the speaker or the headphone jack of the Fruit Jam.
+- The touch screen and the buttons of the Touch Deck are not used.
+- The USB-C port of the Fruit Jam appears on a computer as a serial port that carries the emulator's log messages, and in USB drive mode also as a drive. Entering and leaving USB drive mode disconnects and reconnects the serial port for about a second, as the drive is added to it and removed again.
 
 ***
 
@@ -104,11 +120,19 @@ Audio is sent over HDMI. Boards with an I2S DAC (configurations 8, 13, 14, 17 an
 
 Moon Cresta has a two-way joystick and one fire button. Two players take turns on the same controls.
 
+Every face button fires. On a NES controller, **B** and **A** fire, each with its own rapid fire setting. On a controller with four face buttons (SNES, Xbox, PlayStation, Wii Classic), the *Button Layout* setting in the settings menu chooses which buttons take those settings, as in pico-infonesPlus. **NES**, the default, uses them as a NES controller: the bottom button fires as B and the right one as A. **SNES** uses them as SNES games do: the left button fires as B and the bottom one as A. All arcade games share the setting.
+
+| Action | NES controller | Button Layout SNES | Button Layout NES | Keyboard |
+| --- | --- | --- | --- | --- |
+| Fire, with *Rapid Fire on B* | B | Y | B | Z |
+| Fire, with *Rapid Fire on A* | A | B | A | X |
+| Fire, single shots | - | A or X | Y or X | C or V |
+
+The two layout columns name the buttons as on a SNES controller. On an Xbox pad, SNES Y, B, A and X are X, A, B and Y; on a PlayStation pad they are Square, Cross, Circle and Triangle.
+
 | Controller | Moon Cresta |
 | --- | --- |
 | D-pad left / right | Move the ship |
-| A (or X) | Fire |
-| B (or Y) | Fire |
 | SELECT | Insert a coin (on release) |
 | START | 1 player start |
 | D-pad up | 2 player start |
@@ -116,7 +140,7 @@ Moon Cresta has a two-way joystick and one fire button. Two players take turns o
 | START + A | Frame rate display on/off |
 | SELECT + START | Settings menu |
 
-USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. A and B both press the fire button. Each has its own rapid fire setting, so one of them can fire single shots and the other fire automatically. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off instead of firing; the same setting is also in the settings menu.
+USB game controllers, NES and SNES controllers on the GPIO ports and the Wii Classic controller are supported, as in the other emulators of this family. A USB keyboard plays as a NES controller: the arrow keys move, **S** is START and **A** is SELECT. The rapid fire settings, *Rapid Fire on B* and *Rapid Fire on A*, are named after the NES controller's buttons, so one of them can fire single shots and the other fire automatically. The coin is inserted when SELECT is released, and only when no other button was pressed while it was held, so opening the settings menu does not insert a coin. While START is held, A switches the frame rate display (top left, in the border) on or off, and the other face buttons do nothing; the same setting is also in the settings menu.
 
 The game starts with its factory defaults: an upright cabinet, a bonus ship at 30,000 points, English text, and 1 coin for 1 credit. Apart from the cabinet, these can be changed in the settings menu; see [DIP switches](#dip-switches).
 
@@ -151,7 +175,7 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 ## Settings menu
 
-**SELECT + START** opens the settings menu during the game. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, *Reset Game*, the game's [DIP switches](#dip-switches), the controller test, BOOTSEL mode and USB drive mode. When started from pico-bootLoader, it also offers *Return to boot loader*.
+**SELECT + START** opens the settings menu during the game. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the Fruit Jam volume and VU meter, *Reset Game*, the game's [DIP switches](#dip-switches), the controller test, BOOTSEL mode and USB drive mode. When started from pico-bootLoader, it also offers *Return to boot loader*.
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The game has no save states, and high scores are not kept after a reset or power cycle.
 
