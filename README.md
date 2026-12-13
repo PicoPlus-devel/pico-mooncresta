@@ -1,6 +1,6 @@
 # pico-mooncresta
 
-**pico-mooncresta** is an emulator of the arcade game **Moon Cresta** (Nichibutsu, 1980) for RP2350-based microcontroller boards, with video and audio over DVI/HDMI. It emulates the original board, which is built on Galaxian hardware: the Zilog Z80 CPU, the scrolling tile layer, the sprites, shells and missiles, the starfield, the colour PROM and the discrete sound circuits. The emulation is a port of the Galaxian driver and the Z80 core of [MAME](https://www.mamedev.org/).
+**pico-mooncresta** is an emulator of the arcade game **Moon Cresta** (Nichibutsu, 1980) for RP2350-based microcontroller boards, with video and audio over DVI/HDMI. Besides HDMI, LCD screens are supported, starting with the [Fruit Jam Touch Deck](#fruit-jam-touch-deck). It emulates the original board, which is built on Galaxian hardware: the Zilog Z80 CPU, the scrolling tile layer, the sprites, shells and missiles, the starfield, the colour PROM and the discrete sound circuits. The emulation is a port of the Galaxian driver and the Z80 core of [MAME](https://www.mamedev.org/).
 
 It uses the same menu, display, audio and controller framework as this family of emulators:
 
