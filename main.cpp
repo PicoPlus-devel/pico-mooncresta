@@ -39,6 +39,7 @@
 FRENS_ATTRACT_DIRS("/roms/arcade/MOONCRESTA");
 #include "FrensFonts.h"
 #include "gamepad.h"
+#include "gpio_gamepad.h"
 #include "menu.h"
 #include "menu_settings.h"
 #include "nespad.h"
@@ -618,6 +619,9 @@ static uint32_t readPads(uint16_t wii, uint32_t *pad2, uint32_t *roles)
 #if NES_PIN_CLK_1 != -1
     add(nespadGameBits(nespad_states_ext[1], nespad_padtype[1]), nespad_padtype[1] == NESPAD_TYPE_SNES);
 #endif
+    // The handheld's own buttons (HW_CONFIG 20, FRENS_GPIO_GAMEPAD): player 1, with two face
+    // buttons, as a NES pad. 0 on a board without them.
+    add(io::readGpioGamePad(), false);
     uint32_t w = 0;
     if (wii & (1u << 0)) w |= B::A;
     if (wii & (1u << 1)) w |= B::B;
