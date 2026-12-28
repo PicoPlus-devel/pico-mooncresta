@@ -202,6 +202,7 @@ The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by 
 <img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message in the Light theme">
 
 - The settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Reset Game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board or the game asks for confirmation first.
 - The monitor of the cabinet on the splash screen shows a title screen and a few seconds of the game, repeated for as long as the splash screen is shown.
 - A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. The game then starts. The tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu. The splash screen is not shown when the emulator is started from pico-bootLoader.
 - With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the settings. It is off by default.
@@ -218,9 +219,9 @@ The settings menu also lists the DIP switches of the game, under a heading of th
 | Bonus life | **30000**, 50000 |
 | Language | **English**, Japanese |
 
-- **SAVE** with a changed switch restarts the game, as the game reads its switches when it starts. The game in progress is lost. **SAVE** without a changed switch does not restart the game.
-- **CANCEL** leaves the switches as they were.
-- **DEFAULT** selects the values shown in bold, which take effect when saved. These are the settings the game has when nothing was changed.
+- A changed switch restarts the game when the settings are closed, as the game reads its switches when it starts. The game in progress is lost, so the menu asks for confirmation first.
+- **UNDO** leaves the switches as they were.
+- **DEFAULT** selects the values shown in bold. These are the settings the game has when nothing was changed.
 
 The coin button is the first coin slot. Free play is a setting of the coinage switches of the second slot, and is offered on a row of its own. The following switches are not offered: the cabinet, because the flipped picture of a cocktail cabinet is not emulated, and the other settings of the second coin slot, because there is one coin button.
 

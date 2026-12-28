@@ -792,7 +792,7 @@ static void paceFrame(bool init)
 
 // ---------------------------------------------------------------------------
 // The DIP switches: rows of the settings menu (menuSetEmulatorOptions in menu.h,
-// the table in the core), kept in DIPS_PATH. Saving a change restarts the game,
+// the table in the core), kept in DIPS_PATH. A change restarts the game,
 // which then sees the switches from its start. The menu stops the game while it
 // is open, so the rows edit the switches the game reads.
 // ---------------------------------------------------------------------------
