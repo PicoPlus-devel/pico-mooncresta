@@ -1,6 +1,6 @@
 # pico-mooncresta
 
-**v0.4.1** adds support for the PicoPocket and PicoPocket Royale handhelds.
+**v0.5** adds a graphical menu, with settings that open over the running game, three color themes and a splash screen with a tune.
 
 An emulator of the arcade game Moon Cresta (Nichibutsu, 1980) for RP2350 boards with DVI/HDMI output. Besides HDMI, LCD screens are supported, starting with the Fruit Jam Touch Deck and the PicoPocket handhelds.
 
@@ -15,16 +15,20 @@ An emulator of the arcade game Moon Cresta (Nichibutsu, 1980) for RP2350 boards 
 
 # Changelog
 
+## v0.5
+
+- **Settings.** The settings open in a panel, and the game stays visible behind it. The DIP switches of the game have a group of their own. The controller test and USB drive mode have a new look as well, and *System info* shows the version, the board and the free space.
+- **Select button.** When the game is not on the SD card, Select now opens the settings, where you find USB drive mode. During the game, Select+Start still opens them.
+- **Themes.** Choose Dark, Light or NES grey with *Theme* in the settings menu.
+- **Splash screen.** A new splash screen, with a short 8-bit tune and a small firework. *Startup tune* in the settings menu turns it off.
+- **Button clicks.** With *Button clicks* in the settings menu, a short click is heard when a button is pressed in the settings. It is off by default.
+- **Messages.** The screen that says which files are missing has a new look.
+
+See [Graphical menu](https://github.com/PicoPlus-devel/pico-mooncresta#graphical-menu).
+
 ## v0.4.1
 
 - **PicoPocket and PicoPocket Royale.** The game now runs on these handhelds with a Raspberry Pi Pico 2, with their own display, buttons and speaker, standalone or started from pico-bootLoader. See [PicoPocket and PicoPocket Royale](https://github.com/PicoPlus-devel/pico-mooncresta#picopocket-and-picopocket-royale) in the readme.
-
-## v0.4
-
-- **Adafruit Fruit Jam Touch Deck.** The game now runs on an Adafruit Fruit Jam with the [Fruit Jam Touch Deck 2.8"](https://www.adafruit.com/product/6562) display instead of a monitor, with sound from the speaker or the headphone jack of the Fruit Jam. *Tate mode* works with the Fruit Jam turned on its side. See [Fruit Jam Touch Deck](https://github.com/PicoPlus-devel/pico-mooncresta#fruit-jam-touch-deck) in the readme.
-- **USB controllers.** A USB controller that briefly stopped responding stayed unresponsive until it was plugged in again. It now recovers by itself.
-- **Button layout.** Controllers with four face buttons follow the new *Button Layout* setting, as in pico-infonesPlus. It chooses the buttons that take the rapid fire settings, which are named after the NES controller's buttons. NES, the default, gives *Rapid Fire on B* to the bottom button and *Rapid Fire on A* to the right one, as before. SNES gives them to Y and B. The other two buttons now fire single shots. A NES controller works as before.
-- **Volume.** *Fruit Jam Volume Control* in the settings menu is now called *Volume* and also sets the level of the Feather RP2350 with the TLV320DAC3100 and the audio jack of the Olimex RP2040-PICO-PC. A short tune plays while it is selected, so you can hear the level.
 
 ## previous changes
 

@@ -10,7 +10,8 @@
  * Like picoPhoenix and picoOutRun, and unlike the console emulators, there is
  * no ROM browser:
  *   - the board boots straight into the game; menu() is never called and only
- *     the in-game settings menu (SELECT + START) is used.
+ *     the settings menu (SELECT + START, or SELECT alone without a game) is
+ *     used.
  *   - the ROM set is read from ROMDIR: MAME's mooncrst.zip as is, or its files
  *     unzipped. When it is missing or incomplete, an error screen names the
  *     missing files.
@@ -38,6 +39,7 @@
 // (bootloader builds only, see pico_shared/attract.h).
 FRENS_ATTRACT_DIRS("/roms/arcade/MOONCRESTA");
 #include "FrensFonts.h"
+#include "arcade_ui.h"
 #include "gamepad.h"
 #include "gpio_gamepad.h"
 #include "menu.h"
@@ -102,7 +104,7 @@ static uint64_t lastFrameUs = 0;
 // ---------------------------------------------------------------------------
 int8_t g_settings_visibility_mooncresta[MOPT_COUNT] = {
     [MOPT_EXIT_GAME] = -1,                         // nowhere to exit to: there is no ROM browser
-    [MOPT_RESET_GAME] = 1,
+    [MOPT_RESET_GAME] = 1,                         // only while the game runs, see processPerFrame()
     [MOPT_REBOOT_TO_LOADER] = BOOTLOADER_BUILD,    // return to the bootloader's picker
     [MOPT_SAVE_RESTORE_STATE] = -1,                // no save states
     [MOPT_SCREENMODE] = HSTX,                      // PicoDVI has only one: no scanlines
@@ -113,8 +115,8 @@ int8_t g_settings_visibility_mooncresta[MOPT_COUNT] = {
     [MOPT_FRAMESKIP] = 0,
     [MOPT_DISPLAY_MODE] = HSTX && ENABLEDVI,
     [MOPT_EXTERNAL_AUDIO] = EXT_AUDIO_IS_ENABLED,
-    [MOPT_FONT_COLOR] = 0,
-    [MOPT_FONT_BACK_COLOR] = 0,
+    [MOPT_FONT_COLOR] = 1,
+    [MOPT_FONT_BACK_COLOR] = 1,
     [MOPT_FRUITJAM_VUMETER] = ENABLE_VU_METER,
     [MOPT_VOLUME_CONTROL] = FRENS_VOLUME_CONTROL,
     [MOPT_DMG_PALETTE] = 0,                        // Game Boy
@@ -139,6 +141,12 @@ int8_t g_settings_visibility_mooncresta[MOPT_COUNT] = {
     [MOPT_NES_PALETTE] = 0,                        // NES
     [MOPT_BUTTON_LAYOUT] = 1,                      // NES or SNES: pads with four face buttons
     [MOPT_TATE_MODE] = 1,                          // Moon Cresta is a vertical game
+    [MOPT_DISABLE_PSRAM] = 0,
+    [MOPT_DATE_TIME] = 0,                          // ROM browser only
+    [MOPT_TEAR_FREE] = 0,
+    [MOPT_REBOOT] = 0,                             // shown regardless
+    [MOPT_BOX_ART] = 0,                            // ROM browser only
+    [MOPT_MENU_TUNE] = 1,                          // no ROM browser that offers it
 };
 
 // The 8:7 modes stretch NES pixels; Moon Cresta has square-ish pixels, so only
@@ -187,6 +195,22 @@ static bool setTallCanvas(bool tall)
 #endif
 }
 
+// The 320x240 canvas for the settings menu, with the picture of the game on it:
+// it stays visible behind the menu. Right after the display has shown a whole
+// picture: this takes about as long as it is blanked then, a millisecond.
+static void menuCanvas()
+{
+#if HSTX
+    if (fbWidth == SCREENWIDTH)
+        return;
+    Frens::waitForVSync();
+    if (!hstx_setFrameSize(SCREENWIDTH, SCREENHEIGHT))
+        panic("hstx_setFrameSize failed\n");
+    ArcadeUi::toMenuCanvas((uint16_t *)hstx_getframebuffer(), TALL_W, MCR_RAW_WIDTH);
+    fbWidth = SCREENWIDTH;
+#endif
+}
+
 static inline uint16_t *fbLine(int line)
 {
 #if HSTX
@@ -202,23 +226,12 @@ static inline uint16_t rgb(uint8_t r, uint8_t g, uint8_t b)
 }
 
 // ---------------------------------------------------------------------------
-// Text on the framebuffer, for the error screen and the FPS overlay. pico_shared's
-// putText() only works inside its own menus, but the 8x8 font is exported.
+// Text on the framebuffer, for the FPS overlay; the page without a game is
+// pico_shared's (arcade_ui.h), in the graphical menu's look.
 // ---------------------------------------------------------------------------
-static void screenClear(uint16_t bg)
-{
-    setTallCanvas(false);
-    for (int y = 0; y < SCREENHEIGHT; y++)
-    {
-        uint16_t *dst = fbLine(y);
-        for (int x = 0; x < SCREENWIDTH; x++)
-            dst[x] = bg;
-    }
-}
-
 // col/row in 8x8 cells of the canvas (40x30 on the 320x240 one); col < 0
 // centres the text.
-static void screenText(int col, int row, const char *s, uint16_t fg, uint16_t bg)
+static void overlayText(int col, int row, const char *s, uint16_t fg, uint16_t bg)
 {
     const int cols = fbWidth / FONT_CHAR_WIDTH;
     const int len = (int)strlen(s);
@@ -240,22 +253,19 @@ static void screenText(int col, int row, const char *s, uint16_t fg, uint16_t bg
     }
 }
 
-#define SCR_BG rgb(0, 0, 0)
-#define SCR_FG rgb(200, 200, 200)
-#define SCR_HI rgb(255, 64, 64)
-#define SCR_FILE rgb(255, 255, 255)
+static const char NO_GAME_MORE[] = ", with USB drive mode"; // after "SELECT Settings"
 
 static void drawErrorScreen(bool sdOk)
 {
     char buf[48];
-    int row = 2;
+    int row = 3;
 
-    screenClear(SCR_BG);
-    screenText(-1, row++, "picoMoonCresta", SCR_HI, SCR_BG);
-    row++;
+    setTallCanvas(false); // the page is drawn on the 320x240 canvas
+    ArcadeUi::page("picoMoonCresta");
+    ArcadeUi::settingsLine(NO_GAME_MORE);
     if (!sdOk)
     {
-        screenText(1, row++, "No SD card found.", SCR_HI, SCR_BG);
+        ArcadeUi::text(1, row++, "No SD card found.", MenuGfx::WARN);
         row++;
     }
     else
@@ -265,42 +275,39 @@ static void drawErrorScreen(bool sdOk)
             missing += !(romsFound & (1u << i));
         if (missing == MCR_ROMFILE_COUNT)
         {
-            screenText(1, row++, "No Moon Cresta ROMs found in", SCR_HI, SCR_BG);
+            ArcadeUi::text(1, row++, "No Moon Cresta ROMs found in", MenuGfx::WARN);
             snprintf(buf, sizeof(buf), "  %s", ROMDIR);
-            screenText(1, row++, buf, SCR_FILE, SCR_BG);
+            ArcadeUi::text(1, row++, buf, MenuGfx::FOLDER);
         }
         else
         {
             snprintf(buf, sizeof(buf), "Incomplete ROM set: %d of %d missing:", missing, MCR_ROMFILE_COUNT);
-            screenText(1, row++, buf, SCR_HI, SCR_BG);
+            ArcadeUi::text(1, row++, buf, MenuGfx::WARN);
             int shown = 0;
             for (int i = 0; i < MCR_ROMFILE_COUNT && shown < 8; i++)
             {
                 if (!(romsFound & (1u << i)))
                 {
                     snprintf(buf, sizeof(buf), "  %s", mcr_romfiles[i].name);
-                    screenText(1, row++, buf, SCR_FILE, SCR_BG);
+                    ArcadeUi::text(1, row++, buf, MenuGfx::FOLDER);
                     shown++;
                 }
             }
             if (missing > shown)
             {
                 snprintf(buf, sizeof(buf), "  ...and %d more", missing - shown);
-                screenText(1, row++, buf, SCR_FG, SCR_BG);
+                ArcadeUi::text(1, row++, buf, MenuGfx::TEXT);
             }
         }
         row++;
     }
 
     row = 17;
-    screenText(1, row++, "Copy MAME's mooncrst.zip (Nichibutsu", SCR_FG, SCR_BG);
-    screenText(1, row++, "parent set) unchanged, or its files", SCR_FG, SCR_BG);
-    screenText(1, row++, "unzipped, to the SD card folder", SCR_FG, SCR_BG);
+    ArcadeUi::text(1, row++, "Copy MAME's mooncrst.zip (Nichibutsu", MenuGfx::TEXT);
+    ArcadeUi::text(1, row++, "parent set) unchanged, or its files", MenuGfx::TEXT);
+    ArcadeUi::text(1, row++, "unzipped, to the SD card folder", MenuGfx::TEXT);
     snprintf(buf, sizeof(buf), "  %s", ROMDIR);
-    screenText(1, row++, buf, SCR_FILE, SCR_BG);
-
-    screenText(1, 26, "SELECT+START opens settings, which", SCR_HI, SCR_BG);
-    screenText(1, 27, "can enter USB drive mode.", SCR_HI, SCR_BG);
+    ArcadeUi::text(1, row++, buf, MenuGfx::FOLDER);
 }
 
 // ---------------------------------------------------------------------------
@@ -538,7 +545,7 @@ static void __noinline __not_in_flash_func(presentFrame)()
         // border, not game, and one cell in from the corner a TV that
         // overscans cuts off. Cell (0, 1) on the tall canvas: its left column,
         // 64 px in from the screen edge.
-        screenText(fbWidth != SCREENWIDTH ? 0 : 1, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
+        overlayText(fbWidth != SCREENWIDTH ? 0 : 1, 1, s, rgb(255, 255, 255), rgb(0, 0, 0));
     }
 }
 
@@ -671,8 +678,8 @@ static int coinFrames = 0;
 // insert a coin.
 static void resetInputs()
 {
-    selectUsedAsModifier = false;
-    prevButtons = 0;
+    selectUsedAsModifier = true; // a SELECT still held is no coin
+    prevButtons = ~0u;         // held buttons count as seen
     coinFrames = 0;
 }
 
@@ -889,13 +896,21 @@ static void processPerFrame()
 
     if ((buttons & io::GamePadState::Button::SELECT) && (buttons & io::GamePadState::Button::START))
         showSettings = true;
+    if (!haveRoms)
+    {
+        // no game: SELECT pressed and let go alone, a coin in the game, opens
+        // the settings menu too, as in the other emulators' lists
+        mapInputs(buttons, roles, pad2);
+        showSettings |= coinFrames > 0;
+    }
 
     if (showSettings)
     {
         showSettings = false;
         machine.inputs = 0;
         resetInputs();
-        setTallCanvas(false); // the settings menu draws on the 320x240 canvas
+        menuCanvas(); // the settings menu draws on the 320x240 canvas
+        g_settings_visibility_mooncresta[MOPT_RESET_GAME] = !haveRoms ? -1 : 1;
         int rval = showSettingsMenu(true);
 
         // menu.cpp saves only down the SAVE path; `settings` only ever holds
@@ -924,7 +939,10 @@ static void processPerFrame()
     }
 
     if (!haveRoms)
+    {
+        ArcadeUi::settingsLine(NO_GAME_MORE);
         return;
+    }
 
     machine.inputs = mapInputs(buttons, roles, pad2);
     mcr_run_frame(&machine, audioBuf);
@@ -986,6 +1004,7 @@ int main()
         wiipad_begin();
 #endif
 
+    ArcadeUi::splash(); // it stays while the game is read
     haveRoms = sdOk && loadRoms();
     if (haveRoms)
     {
