@@ -811,7 +811,7 @@ void MCR_HOT(mcr_render)(const mcr_gfx_t *g, const mcr_video_t *v, mcr_orient_t 
  * ------------------------------------------------------------------------ */
 
 #define DIP_ROW(label, text, port, mask, names, values) \
-    {label, text ". Saving restarts game", port, mask, sizeof(values), names, values}
+    {label, text ". Restarts the game", port, mask, sizeof(values), names, values}
 
 static const char *const coin_names[] = {"4 coins, 1 credit", "3 coins, 1 credit", "2 coins, 1 credit", "1 coin, 1 credit"};
 static const uint8_t coin_values[] = {0x03, 0x02, 0x01, 0x00};

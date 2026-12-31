@@ -18,7 +18,31 @@ pico-mooncresta runs standalone, or as an application of [pico-bootLoader](https
 
 ***
 
+## Getting started
+
+1. **Flash the emulator.** Download the `.uf2` for your board from the [Releases](https://github.com/PicoPlus-devel/pico-mooncresta/releases) page; the possible configurations are listed under [Supported hardware](#supported-hardware), with the file name for each board and a link to the wiring instructions. Hold BOOTSEL, connect the board over USB, and copy the `.uf2` onto the `RP2350` drive that appears.
+2. **Prepare the SD card.** Format a microSD card as FAT32 (recommended) or exFAT. The board creates the folder `/roms/arcade/MOONCRESTA` the first time it starts with the card inserted, and shows which files are missing.
+3. **Copy the ROM set.** Copy MAME's `mooncrst.zip` into `/roms/arcade/MOONCRESTA`, with a card reader, or through *USB drive mode* in the settings menu, which **SELECT** opens from the screen that reports the missing files. The ROM set is not part of this project, and holding the rights to it is the user's responsibility; [Game data](#game-data) describes which versions are accepted and how the files are recognised, and how `updateAll`, included in every release, installs the set from a Windows computer.
+4. **Play.** Insert the card and power on the board; the game starts after the splash screen. Press **SELECT** to insert a coin and **START** to play.
+
+***
+
 ## Screenshots
+
+The [graphical menu](#graphical-menu) of the program:
+
+<table>
+  <tr>
+    <td><img width="250" alt="The splash screen, with an arcade cabinet and the credits" src="docs/screenshots/menu-splash.png" /></td>
+    <td><img width="250" alt="The settings menu over a running game" src="docs/screenshots/menu-settings.png" /></td>
+    <td><img width="250" alt="The DIP switches of the game in the settings menu" src="docs/screenshots/menu-dips.png" /></td>
+  </tr>
+  <tr>
+    <td align="center">Splash screen</td>
+    <td align="center">Settings over the running game</td>
+    <td align="center">DIP switches</td>
+  </tr>
+</table>
 
 The game as the emulator draws it, at twice the original size, with *Tate mode* off. For the two tate orientations, see [Display and tate mode](#display-and-tate-mode).
 
@@ -65,7 +89,7 @@ By default, zips that are not in the zip folder are downloaded from [ArcadeROMsD
 
 updateAll is maintained in [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader), whose SD-card archive carries it as well. The same installer is also available there as a Python script, `updateAll.py`, for Linux and macOS, and as a PowerShell script, `updateAll.ps1`. The [updateAll README](https://github.com/PicoPlus-devel/pico-bootLoader/blob/main/updateAll/README.md) describes all three and their options.
 
-When the set is missing or incomplete, the board shows a screen that names the missing files. **SELECT + START** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM set can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the set again.
+When the set is missing or incomplete, the board shows a screen that names the missing files. **SELECT** opens the settings menu from that screen; its *USB drive mode* shows the SD card on a computer, so the ROM set can be copied to it without removing the card. After leaving the menu, the board restarts and looks for the set again.
 
 The ROM sets of the clones and bootlegs (Gremlin, the USA and UK versions, Super Moon Cresta, Eagle, Fantazia and others) are not supported.
 
@@ -193,13 +217,24 @@ Both pictures appear upright once the monitor is turned as described in the tabl
 
 ## Settings menu
 
-**SELECT + START** opens the settings menu during the game. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100, the Olimex RP2040-PICO-PC and the PicoPocket handhelds (a short tune plays while it is selected), *Invert Colors* on the PicoPocket handhelds, the Fruit Jam VU meter, *Reset Game*, the game's [DIP switches](#dip-switches), the controller test, BOOTSEL mode and USB drive mode. When started from pico-bootLoader, it also offers *Return to boot loader*.
+**SELECT + START** opens the settings menu during the game. Besides *Tate mode*, it offers the screen mode with or without scanlines (on boards with HSTX output; PicoDVI boards have no scanlines), the FPS overlay, audio on/off, the button layout, rapid fire on A and on B, the external audio output, the volume of the speaker or audio jack on the Fruit Jam, the Feather RP2350 with the TLV320DAC3100, the Olimex RP2040-PICO-PC and the PicoPocket handhelds (a short tune plays while it is selected), *Invert Colors* on the PicoPocket handhelds, the Fruit Jam VU meter, *Reset Game*, the game's [DIP switches](#dip-switches), the controller test, BOOTSEL mode, USB drive mode, the [theme, startup tune and button clicks](#graphical-menu) of the menu and *System info*. When started from pico-bootLoader, it also offers *Return to boot loader*.
 
 The settings are stored on the SD card in `/settings_ARC.dat`, a file shared by all arcade games of this family. The game has no save states, and high scores are not kept after a reset or power cycle.
 
+### Graphical menu
+
+<img src="docs/screenshots/graphical-menu.png" alt="The splash screen, the settings over a running game, the game's DIP switches and a message about the game files">
+
+- The settings and the messages have the same look, with the colors selected with **Theme** in the settings menu: *Dark*, *Light* or *NES grey*. The settings open in a panel; during a game, the game remains visible around and through it.
+- Changed settings are saved when the settings are closed, also when that is done with an entry such as *Reset Game*. **UNDO** takes back the changes made since the settings were opened, and **DEFAULT** restores the default values; SELECT goes to these two buttons. A change that restarts the board or the game asks for confirmation first.
+- The monitor of the cabinet on the splash screen shows a title screen and a few seconds of the game, repeated for as long as the splash screen is shown.
+- A short tune is played with the splash screen, and the line under the title ends in a firework on its last chord. The game then starts. The tune starts 4 seconds after the video signal, because a monitor needs a few seconds before it shows a picture. Any button closes the splash screen and ends the tune. The tune can be turned off with **Startup tune** in the settings menu. The splash screen is not shown when the emulator is started from pico-bootLoader.
+- With **Button clicks** in the settings menu, a short click is heard when a button is pressed in the settings. It is off by default.
+- **System info** in the settings menu shows the version, the board the program was built for, a QR code that links to this repository, and the available space and size of the SD card, the flash memory, the internal SRAM and PSRAM.
+
 ### DIP switches
 
-The settings menu also lists the DIP switches of the game:
+The settings menu also lists the DIP switches of the game, under a heading of their own:
 
 | Setting | Choices |
 | --- | --- |
@@ -208,9 +243,9 @@ The settings menu also lists the DIP switches of the game:
 | Bonus life | **30000**, 50000 |
 | Language | **English**, Japanese |
 
-- **SAVE** with a changed switch restarts the game, as the game reads its switches when it starts. The game in progress is lost. **SAVE** without a changed switch does not restart the game.
-- **CANCEL** leaves the switches as they were.
-- **DEFAULT** selects the values shown in bold, which take effect when saved. These are the settings the game has when nothing was changed.
+- A changed switch restarts the game when the settings are closed, as the game reads its switches when it starts. The game in progress is lost, so the menu asks for confirmation first.
+- **UNDO** leaves the switches as they were.
+- **DEFAULT** selects the values shown in bold. These are the settings the game has when nothing was changed.
 
 The coin button is the first coin slot. Free play is a setting of the coinage switches of the second slot, and is offered on a row of its own. The following switches are not offered: the cabinet, because the flipped picture of a cocktail cabinet is not emulated, and the other settings of the second coin slot, because there is one coin button.
 
@@ -243,6 +278,8 @@ tools/mkartwork.py --footage /tmp/mcr_footage --bootloader ../pico-bootLoader/em
 
 `capture_footage.sh` keeps one frame per second of a scripted game in `/tmp/mcr_footage/frames`, and copies five of them to the names `mkartwork.py` reads (`badge`, `left`, `middle`, `right` and `screensaver.ppm`). Copy another frame over one of these names to change what that part of the artwork shows. Afterwards, run the bootloader's `tools/png2raw.py` on the two tiles to rebuild their `.444`/`.555` caches.
 
+The picture of the splash screen (`splash_picture.h`) is made from `assets/SplashPicture.png` with pico_shared's `tools/mkpicture8.py`. The moving picture on the cabinet's monitor is made by the same tool from frames of Moon Cresta, captured with the host harness.
+
 ### Host test harness
 
 The emulated board in `mooncresta/` is plain C without Pico dependencies, and also builds for Linux:
@@ -267,6 +304,12 @@ python3 hosttest/ppm2png.py hosttest/out/frame_02400.ppm
 - miniz (inflate and CRC32): Rich Geldreich and others; see the licence text in [third_party/miniz/miniz.c](third_party/miniz/miniz.c).
 - updateAll, the ROM set installer included in the releases as `updateAll.exe`: [pico-bootLoader](https://github.com/PicoPlus-devel/pico-bootLoader/tree/main/updateAll), under the GNU General Public License v3.0, built with miniz and cJSON (MIT licence). Its source is in that repository.
 - Framework, menu, display, audio and controller support: [pico_shared](https://github.com/PicoPlus-devel/pico_shared) and the sister projects listed above.
+
+### Use of AI
+
+The adaptation of the emulation to the RP2350, the board glue, the host harness and the performance and memory work were developed by Frank Hoedemakers with the help of [Anthropic Claude](https://www.anthropic.com/claude) (Opus 5.5, Opus 5.6 and Fable 5.2).
+
+### Licence
 
 pico-mooncresta is distributed under the GNU General Public License v3.0; see [LICENSE](LICENSE).
 
